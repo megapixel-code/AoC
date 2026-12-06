@@ -1,15 +1,8 @@
-default: clean run
-	echo "[MAKE] done !"
+all: out/ out/main
+	out/main
 
-run: compile
-	echo "[MAKE] running the program:"
-	./out/output input.txt
+out/main: main.pas
+	fpc $< -o$@
 
-compile:
-	echo "[MAKE] compiling the program:"
-	mkdir -p out/
-	gcc main.c -o out/output
-
-clean:
-	echo "[MAKE] cleaning the output:"
-	rm out/*
+out/:
+	mkdir -p $@
