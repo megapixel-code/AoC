@@ -19,6 +19,8 @@ type
       procedure o_l_shift(n_bit: Integer);
       function o_r_shift(n_bit: Integer): Boolean; // true if value is crushed
       procedure o_or(other: uInt512);
+      function dump_to_hex(): String;
+      function to_hex(): String;
       // procedure o_div(other: Integer); // NOTE: only need Integer support
       // procedure o_mod(value: Integer);
 end;
@@ -132,8 +134,6 @@ begin
    end;
 end;
 
-// --- end uInt512 class ---
-
 function single_to_hex(value: Integer): AnsiString;
 begin
    if (value < 10) then
@@ -151,24 +151,41 @@ begin
    end;
 end;
 
-function dec_to_hex(value: uInt64): String;
+function uInt512.dump_to_hex(): String;
 var
-   temp: Integer;
+   i, temp: Integer;
    temp_result: AnsiString;
+
+   eq_zero: Boolean;
 begin
-   dec_to_hex := '';
+   dump_to_hex := '';
 
    repeat
-      temp := value mod 16;
-      value := ( value - temp ) div 16;
+      temp := data[0] and 15; // same as (value mod 16)
+      o_r_shift(4); // same as (( value - temp ) div 16)
 
       temp_result := single_to_hex(temp);
-      Appendstr(temp_result, dec_to_hex);
-      dec_to_hex := temp_result;
-   until (value = 0);
+      Appendstr(temp_result, dump_to_hex);
+      dump_to_hex := temp_result;
+
+      // check if data is = 0
+      eq_zero := true;
+      for i := Low(data) to High(data) do
+         eq_zero := eq_zero and (data[i] = 0)
+   until (eq_zero);
 
    Exit();
 end;
+
+function uInt512.to_hex(): String;
+var
+   temp: uInt512;
+begin
+   temp := copy();
+   Exit(temp.dump_to_hex());
+end;
+
+// --- end uInt512 class ---
 
 function MD5(message: String): String;
 begin
@@ -177,17 +194,21 @@ end;
 
 
 var
-   // value: uInt64;
-   temp, value, other: uInt512;
+   value: uInt512;
+   // temp, value, other: uInt512;
    i: Integer;
-   // some_string: String = '';
+   // some_string: String = 'this is a test';
 begin
-   value := uInt512.init();
-   for i := 1 to 1 do
-   begin
-      value.add_part(i);
-      value.display();
-   end;
+
+
+   // value := uInt512.init();
+   // for i := 1 to 1 do
+   // begin
+   //    value.add_part(i);
+   //    value.display();
+   // end;
+
+
    // other := value.copy();
    // value.o_l_shift(1);
    //
@@ -206,26 +227,24 @@ begin
    // temp.o_or(other);
    // temp.display();
 
-   for i := 1 to 511 do
-   begin
-      value.o_l_shift(1);
-      Write(i, ' :');
-      value.display();
-   end;
-
-   for i := 1 to 511 do
-   begin
-      value.o_r_shift(1);
-      Write(i, ' :');
-      value.display();
-   end;
-
    // for i := 1 to length(some_string) do
    // begin
    //    Write(Ord(some_string[i]), ' ');
    // end;
    // WriteLn();
 
-   // value := 1875821039;
-   // WriteLn(value, ' = ', dec_to_hex(value));
+   // value := uInt512.init();
+   // value.add_part(1875821039);
+   // WriteLn('value = ', value.to_hex());
+   // 1875821039 = 6FCEC1EF
+
+   value := uInt512.init();
+   for i := 0 to 511 do
+   begin
+      value.o_l_shift(1);
+      value.data[0] := value.data[0] + 1;
+      // value.display();
+      WriteLn(i, ' value = ', value.to_hex());
+   end;
+
 end.
