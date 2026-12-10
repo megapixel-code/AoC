@@ -17,8 +17,9 @@ type
       procedure add_part(part: uInt64); // push value to the front (smaller values) of the array
       function copy(): uInt512;
       procedure o_l_shift(n_bit: Integer);
+      function o_r_shift(n_bit: Integer): Boolean; // true if value is crushed
       procedure o_or(other: uInt512);
-      procedure o_div(other: Integer); // NOTE: only need Integer support
+      // procedure o_div(other: Integer); // NOTE: only need Integer support
       // procedure o_mod(value: Integer);
 end;
 
@@ -83,11 +84,10 @@ begin
    for _ := 0 to n_bit-1 do
    begin
       next_ret := false;
-
       for i := Low(data) to High(data) do
       begin
          cur_ret := next_ret;
-         next_ret := ((data[i] and max_uInt64_val) > 0);
+         next_ret := (data[i] and max_uInt64_val) > 0;
 
          data[i] := data[i] << 1;
 
@@ -97,9 +97,29 @@ begin
    end;
 end;
 
-function uInt512.o_r_shift(n_bit: Integer): Boolean; // true if value is lost
+function uInt512.o_r_shift(n_bit: Integer): Boolean;
+var
+   _, i: Integer;
+   cur_ret, next_ret: Boolean;
+
+   max_uInt64_val: Int64 = 1 << 63;
 begin
-   // TODO:
+   for _ := 0 to n_bit-1 do
+   begin
+      next_ret := false;
+      for i := High(data) downto Low(data) do
+      begin
+         cur_ret := next_ret;
+         next_ret := (data[i] and 1) > 0;
+
+         data[i] := data[i] >> 1;
+
+         if (cur_ret) then
+            data[i] := data[i] + max_uInt64_val;
+      end;
+   end;
+
+   Exit(next_ret);
 end;
 
 procedure uInt512.o_or(other: uInt512);
@@ -163,35 +183,42 @@ var
    // some_string: String = '';
 begin
    value := uInt512.init();
-   for i := 1 to 3 do
+   for i := 1 to 1 do
    begin
       value.add_part(i);
       value.display();
    end;
-   other := value.copy();
-   value.o_l_shift(1);
+   // other := value.copy();
+   // value.o_l_shift(1);
+   //
+   // Write('value: ');
+   // value.display();
+   // Write('other: ');
+   // other.display();
+   //
+   // Write('value or other: ');
+   // temp := value.copy();
+   // temp.o_or(other);
+   // temp.display();
+   //
+   // Write('value TODO other: ');
+   // temp := value.copy();
+   // temp.o_or(other);
+   // temp.display();
 
-   Write('value: ');
-   value.display();
-   Write('other: ');
-   other.display();
+   for i := 1 to 511 do
+   begin
+      value.o_l_shift(1);
+      Write(i, ' :');
+      value.display();
+   end;
 
-   Write('value or other: ');
-   temp := value.copy();
-   temp.o_or(other);
-   temp.display();
-
-   Write('value TODO other: ');
-   temp := value.copy();
-   temp.o_or(other);
-   temp.display();
-
-   // for i := 1 to 511 do
-   // begin
-   //    value.o_l_shift(1);
-   //    Write(i, ' :');
-   //    value.display();
-   // end;
+   for i := 1 to 511 do
+   begin
+      value.o_r_shift(1);
+      Write(i, ' :');
+      value.display();
+   end;
 
    // for i := 1 to length(some_string) do
    // begin
