@@ -162,7 +162,7 @@ begin
 
    repeat
       temp := data[0] and 15; // same as (value mod 16)
-      o_r_shift(4); // same as (( value - temp ) div 16)
+      o_r_shift(4); // same as (value div 16)
 
       temp_result := single_to_hex(temp);
       Appendstr(temp_result, dump_to_hex);
@@ -197,7 +197,7 @@ var
    value: uInt512;
    // temp, value, other: uInt512;
    i: Integer;
-   // some_string: String = 'this is a test';
+   hash: String;
 begin
 
 
@@ -238,13 +238,17 @@ begin
    // WriteLn('value = ', value.to_hex());
    // 1875821039 = 6FCEC1EF
 
-   value := uInt512.init();
-   for i := 0 to 511 do
-   begin
-      value.o_l_shift(1);
-      value.data[0] := value.data[0] + 1;
-      // value.display();
-      WriteLn(i, ' value = ', value.to_hex());
-   end;
+   // value := uInt512.init();
+   // for i := 0 to 511 do
+   // begin
+   //    value.o_l_shift(1);
+   //    value.data[0] := value.data[0] + 1;
+   //    // value.display();
+   //    WriteLn(i, ' value = ', value.to_hex());
+   // end;
 
+   hash := MD5('The quick brown fox jumps over the lazy dog'); // 9e107d9d372bb6826bd81d3542a419d6
+   if (hash = '9E107D9D372BB6826BD81D3542A419D6') then
+      WriteLn('yessir');
+   WriteLn(hash);
 end.
